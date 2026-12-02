@@ -9,7 +9,7 @@
 
 import { BEST_KEY, LIVES, STEP } from './config.js';
 import { createRandom, freshSeed } from './random.js';
-import { createWorld, resetWorld, stepTitle, stepWorld, EVENT_DASH, EVENT_GOLDEN, EVENT_HIT, EVENT_NEARMISS, EVENT_OVER, EVENT_PICKUP, EVENT_POWERUP, EVENT_WAVE } from './world.js';
+import { createWorld, resetWorld, stepTitle, stepWorld, EVENT_COMBO, EVENT_DASH, EVENT_GOLDEN, EVENT_HIT, EVENT_NEARMISS, EVENT_OVER, EVENT_PICKUP, EVENT_POWERUP, EVENT_WAVE } from './world.js';
 import { ACTION_CONFIRM, ACTION_DASH, ACTION_MUTE, ACTION_PAUSE, createInput } from './input.js';
 import { createAudio } from './audio.js';
 import { createRenderer, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
@@ -98,6 +98,7 @@ function runGame() {
     if (events & EVENT_DASH) audio.dash();
     if (events & EVENT_POWERUP) audio.powerup();
     if (events & EVENT_WAVE) audio.waveClear();
+    if (events & EVENT_COMBO) audio.comboMax();
   }
 
   function handleActions(actions) {
@@ -157,13 +158,18 @@ function runGame() {
     renderer.draw(world, screen, best);
   }
 
-  // Leaving the tab pauses a running game rather than letting rocks fall unseen.
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && screen === SCREEN_PLAY) {
+  // Leaving the tab or the window pauses a running game rather than letting
+  // rocks fall unseen.
+  function autoPause() {
+    if (screen === SCREEN_PLAY) {
       screen = SCREEN_PAUSED;
       announce('Paused.');
     }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) autoPause();
   });
+  window.addEventListener('blur', autoPause);
 
   announce('Starlight Salvage. Press Space or click to launch.');
   requestAnimationFrame(frame);

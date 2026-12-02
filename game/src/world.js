@@ -14,6 +14,7 @@ export const EVENT_NEARMISS = 16;
 export const EVENT_WAVE = 32;
 export const EVENT_POWERUP = 64;
 export const EVENT_DASH = 128;
+export const EVENT_COMBO = 256;
 
 export function createWorld(random) {
   const world = {
@@ -259,7 +260,12 @@ function checkCollisions(world) {
       const golden = orb.kind === 'golden';
       addScore(world, golden ? ORB.goldenPoints : ORB.points, orb.x, orb.y, golden ? 'GOLDEN SALVAGE' : '');
       world.particles.push(...createParticles(orb.x, orb.y, golden ? '#ffd166' : '#7ee7ff', golden ? 18 : 10, world.random, 150));
+      const comboBefore = world.combo;
       raiseCombo(world);
+      if (world.combo === COMBO.max && comboBefore < COMBO.max) {
+        world.floaters.push(createFloater(px, py - 44, `MAX COMBO x${COMBO.max}`, '#ffd166'));
+        events |= EVENT_COMBO;
+      }
       events |= golden ? EVENT_GOLDEN : EVENT_PICKUP;
     }
   }
@@ -330,6 +336,8 @@ export function stepWorld(world, dt, move, mouse, dash) {
       const bonus = WAVE.clearBonusPerWave * wave;
       world.score += bonus;
       world.floaters.push(createFloater(FIELD.width / 2, FIELD.height / 2 - 40, `WAVE BONUS +${bonus}`, '#ffd166'));
+      world.particles.push(...createParticles(world.player.x, world.player.y, '#ffd166', 26, world.random, 240));
+      world.particles.push(...createParticles(world.player.x, world.player.y, '#7ee7ff', 18, world.random, 180));
       startWave(world.director, wave + 1);
       events |= EVENT_WAVE;
     }

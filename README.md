@@ -10,7 +10,8 @@ chain pickups into a combo, and risk near misses for bonus points.
 
 ## How to play
 
-- **Move:** WASD / arrow keys, or hold the mouse to steer toward the cursor
+- **Move:** WASD / arrow keys, or hold the mouse to steer toward the cursor;
+  on touch screens, drag to steer and tap to launch
 - **Dash:** Space or right-click — a burst of speed with a moment of
   invulnerability, on a short cooldown
 - **Goal:** collect the wave's salvage quota to clear the wave; each wave is
@@ -36,7 +37,7 @@ WebAudio at run time.
 - `game/src/config.js` — every tuning number and colour
 - `game/src/random.js` — seeded random, so a seed replays the same sky
 - `game/src/audio.js` — synthesized sound effects and music
-- `game/src/input.js` — keyboard and mouse
+- `game/src/input.js` — keyboard and pointer (mouse and touch)
 - `game/src/entities.js` — drone, asteroids, orbs, power-ups, particles
 - `game/src/waves.js` — the wave director: spawns, quotas, debris storms
 - `game/src/world.js` — the rules: movement, collisions, scoring, combo

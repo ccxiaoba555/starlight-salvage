@@ -2,7 +2,7 @@
 // the HUD (score top centre, lives top left, wave top right) and the three
 // screens. The canvas fills the window; the 960x600 field is letterboxed in.
 
-import { FIELD, PALETTE, FONT } from './config.js';
+import { COMBO, FIELD, PALETTE, FONT } from './config.js';
 
 export const SCREEN_TITLE = 'title';
 export const SCREEN_PLAY = 'play';
@@ -260,7 +260,7 @@ export function createRenderer(canvas) {
     // Combo meter, bottom left; dash cooldown, bottom right.
     if (world.combo > 1) {
       const w = 130;
-      const frac = world.comboTimer / 4;
+      const frac = world.comboTimer / COMBO.decaySeconds;
       ctx.save();
       ctx.fillStyle = 'rgba(10,16,38,0.7)';
       ctx.fillRect(20, FIELD.height - 34, w, 16);
@@ -359,6 +359,8 @@ export function createRenderer(canvas) {
     ctx.font = `16px ${FONT}`;
     ctx.fillText('WASD / arrows or hold mouse to fly  •  SPACE / right-click to dash', FIELD.width / 2, 336);
     ctx.fillText('Near misses pay +25  •  Golden salvage pays x5  •  P pause  •  M mute', FIELD.width / 2, 362);
+    ctx.font = `14px ${FONT}`;
+    ctx.fillText('On touch screens: drag to fly, tap to launch', FIELD.width / 2, 388);
     ctx.fillStyle = PALETTE.golden;
     ctx.font = `bold 20px ${FONT}`;
     ctx.fillText('Press SPACE or click to launch', FIELD.width / 2, 420);
@@ -431,6 +433,16 @@ export function createRenderer(canvas) {
       if (world.flash > 0) {
         ctx.fillStyle = `rgba(255, 60, 80, ${world.flash * 0.5})`;
         ctx.fillRect(0, 0, FIELD.width, FIELD.height);
+      }
+      if ((screen === SCREEN_PLAY || screen === SCREEN_PAUSED) && world.lives === 1) {
+        // One life left: a slow red pulse at the field's edge keeps the danger
+        // in peripheral vision without covering the play.
+        ctx.save();
+        ctx.globalAlpha = 0.22 + 0.16 * Math.sin(world.time * 6);
+        ctx.strokeStyle = PALETTE.danger;
+        ctx.lineWidth = 6;
+        ctx.strokeRect(3, 3, FIELD.width - 6, FIELD.height - 6);
+        ctx.restore();
       }
       if (screen === SCREEN_PLAY || screen === SCREEN_PAUSED) {
         drawHud(world);

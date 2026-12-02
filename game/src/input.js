@@ -1,6 +1,8 @@
-// Keyboard and mouse, read once a frame. Movement keys give a direction vector;
-// confirm starts or restarts, pause toggles the pause screen, dash fires the
-// burst, and the mouse steers the drone toward the cursor while held.
+// Keyboard and pointer, read once a frame. Movement keys give a direction
+// vector; confirm starts or restarts, pause toggles the pause screen, dash
+// fires the burst, and the pointer steers the drone toward it while held.
+// Pointer events cover mouse and touch alike, so a finger drag flies the
+// drone on a phone or tablet exactly the way a held mouse button does.
 
 export const ACTION_CONFIRM = 1;
 export const ACTION_PAUSE = 2;
@@ -47,20 +49,20 @@ export function createInput(canvas) {
     held.delete(event.code);
   }
 
-  function trackMouse(event) {
+  function trackPointer(event) {
     const rect = canvas.getBoundingClientRect();
     mouse = { x: event.clientX - rect.left, y: event.clientY - rect.top, down: mouse.down, active: true };
     mouseSeen = true;
   }
 
-  function onMouseDown(event) {
-    trackMouse(event);
+  function onPointerDown(event) {
+    trackPointer(event);
     mouse.down = true;
     if (event.button === 2) actions |= ACTION_DASH;
     else actions |= ACTION_CONFIRM;
   }
 
-  function onMouseUp() {
+  function onPointerUp() {
     mouse.down = false;
   }
 
@@ -70,9 +72,10 @@ export function createInput(canvas) {
 
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
-  canvas.addEventListener('mousemove', trackMouse);
-  canvas.addEventListener('mousedown', onMouseDown);
-  window.addEventListener('mouseup', onMouseUp);
+  canvas.addEventListener('pointermove', trackPointer);
+  canvas.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerUp);
   canvas.addEventListener('contextmenu', onContextMenu);
 
   return {

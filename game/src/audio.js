@@ -92,17 +92,28 @@ export function createAudio() {
     waveClear() {
       [523, 659, 784, 1047].forEach((freq, i) => tone({ freq, type: 'triangle', seconds: 0.16, gain: 0.1, when: i * 0.07 }));
     },
+    comboMax() {
+      [880, 1109, 1319, 1760].forEach((freq, i) => tone({ freq, type: 'triangle', seconds: 0.11, gain: 0.07, when: i * 0.045 }));
+    },
     gameOver() {
       [392, 330, 262, 196].forEach((freq, i) => tone({ freq, type: 'sawtooth', seconds: 0.22, gain: 0.08, when: i * 0.14 }));
     },
     startMusic() {
       if (musicTimer !== null) return;
-      const bass = [55, 55, 65.4, 49];
+      // A slow four-chord drift (A, F, C, G), one chord a second: a soft bass
+      // root, a quiet pad a fifth up, and a pentatonic sparkle on top that
+      // walks a different note each half second. Everything stays low in the
+      // mix so the effects remain the loud part.
+      const roots = [55, 43.65, 65.41, 49];
+      const sparkle = [4, 6, 8, 6];
       musicTimer = window.setInterval(() => {
         if (muted) return;
-        const freq = bass[musicStep % bass.length];
-        tone({ freq, type: 'triangle', seconds: 0.5, gain: 0.045 });
-        if (musicStep % 2 === 0) tone({ freq: freq * 4, type: 'sine', seconds: 0.2, gain: 0.02 });
+        const root = roots[Math.floor(musicStep / 2) % roots.length];
+        if (musicStep % 2 === 0) {
+          tone({ freq: root, type: 'triangle', seconds: 0.55, gain: 0.05 });
+          tone({ freq: root * 3, type: 'sine', seconds: 0.9, gain: 0.012 });
+        }
+        tone({ freq: root * sparkle[musicStep % sparkle.length], type: 'sine', seconds: 0.22, gain: 0.016 });
         musicStep += 1;
       }, 500);
     },
